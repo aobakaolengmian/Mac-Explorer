@@ -709,6 +709,7 @@ public partial class MainWindow : AppWindow
         vm.RequestBatchRename -= OnRequestBatchRename;
         vm.RequestRemoteConnection -= OnRequestRemoteConnection;
         vm.RequestShowTaskPanel -= OnRequestShowTaskPanel;
+        vm.RequestLocalSendReceivePanel -= OnRequestLocalSendReceivePanel;
     }
 
     private void WireCommandPaletteEvents(FileListViewModel vm)
@@ -716,6 +717,7 @@ public partial class MainWindow : AppWindow
         vm.RequestBatchRename += OnRequestBatchRename;
         vm.RequestRemoteConnection += OnRequestRemoteConnection;
         vm.RequestShowTaskPanel += OnRequestShowTaskPanel;
+        vm.RequestLocalSendReceivePanel += OnRequestLocalSendReceivePanel;
     }
 
     private void OnRequestBatchRename()
@@ -732,6 +734,21 @@ public partial class MainWindow : AppWindow
     {
         if (!TaskOverlayPanel.IsVisible)
             ToggleTaskPanel();
+    }
+
+    private LocalSendReceivePanel? _localSendReceivePanel;
+
+    private void OnRequestLocalSendReceivePanel()
+    {
+        if (_localSendReceivePanel is { IsVisible: true })
+        {
+            _localSendReceivePanel.Activate();
+            return;
+        }
+
+        _localSendReceivePanel = new LocalSendReceivePanel();
+        _localSendReceivePanel.Closed += (_, _) => _localSendReceivePanel = null;
+        _localSendReceivePanel.Show(this);
     }
 
     private async Task OpenBatchRenameDialogAsync()

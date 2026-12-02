@@ -11,6 +11,7 @@ public interface IApplicationLauncherService
         => filePaths.Count == 1 ? OpenFileWithAppAsync(filePaths[0], bundleIdentifier) : Task.WhenAll(filePaths.Select(p => OpenFileWithAppAsync(p, bundleIdentifier)));
 
     Task OpenInTerminalAsync(string directoryPath);
+    Task OpenInITermAsync(string directoryPath);
     Task OpenInEditorAsync(string path, string cliName, string bundleId);
 
     Task RevealInFinderAsync(string path);

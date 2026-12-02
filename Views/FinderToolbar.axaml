@@ -78,6 +78,11 @@
                                 <PathIcon Classes="toolbar-icon" Data="{x:Static icons:Icons.Paste}"/>
                             </controls:AppButton>
                         </Border>
+                        <Border x:Name="RenameButtonHost">
+                            <controls:AppButton x:Name="RenameButton" Classes="ghost toolbar-btn w32" controls:ShortcutTip.Command="fixed.rename" AutomationProperties.Name="{loc:Loc ui.325}" Click="RenameSelected">
+                                <PathIcon Classes="toolbar-icon" Data="{x:Static icons:Icons.Rename}"/>
+                            </controls:AppButton>
+                        </Border>
                         <Border x:Name="DeleteButtonHost">
                             <controls:AppButton x:Name="DeleteButton" Classes="ghost toolbar-btn w32" controls:ShortcutTip.Command="file.trash" AutomationProperties.Name="{Binding DeleteSelectionDescription}" Click="DeleteSelected">
                                 <PathIcon Classes="toolbar-icon" Data="{x:Static icons:Icons.Delete}"/>
@@ -264,6 +269,15 @@
                                     <TextBlock Text="{loc:Loc ui.026}" FontSize="{DynamicResource FontSizeBody}"/>
                                 </StackPanel>
                             </controls:AppButton>
+                            <controls:AppButton x:Name="RenameOverflowButton" AutomationProperties.Name="{loc:Loc ui.325}" Classes="toolbar-popup-item"
+                                    controls:ShortcutTip.Command="fixed.rename"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                    Click="RenameSelected">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <PathIcon Classes="toolbar-icon" Data="{x:Static icons:Icons.Rename}"/>
+                                    <TextBlock Text="{loc:Loc ui.325}" FontSize="{DynamicResource FontSizeBody}"/>
+                                </StackPanel>
+                            </controls:AppButton>
                             <controls:AppButton x:Name="DeleteOverflowButton" AutomationProperties.Name="{Binding DeleteSelectionDescription}" Classes="toolbar-popup-item"
                                     controls:ShortcutTip.Command="file.trash"
                                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
@@ -315,6 +329,14 @@
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <PathIcon Classes="toolbar-icon" Data="{x:Static icons:Icons.ExternalDrive}"/>
                                 <TextBlock Text="{loc:Loc ui.028}" FontSize="{DynamicResource FontSizeBody}"/>
+                            </StackPanel>
+                        </controls:AppButton>
+                        <controls:AppButton x:Name="LocalSendReceiveButton" Classes="toolbar-popup-item"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                AutomationProperties.Name="{loc:Loc localsend.receive.menu}" Click="OnLocalSendReceive">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Classes="toolbar-icon" Data="{x:Static icons:Icons.Download}"/>
+                                <TextBlock Text="{loc:Loc localsend.receive.menu}" FontSize="{DynamicResource FontSizeBody}"/>
                             </StackPanel>
                         </controls:AppButton>
                     </StackPanel>

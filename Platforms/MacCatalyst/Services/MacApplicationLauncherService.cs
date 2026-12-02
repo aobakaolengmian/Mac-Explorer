@@ -67,6 +67,12 @@ public class MacApplicationLauncherService : IApplicationLauncherService
         return RunAsync("/usr/bin/open", "-a", "Terminal", directoryPath);
     }
 
+    public Task OpenInITermAsync(string directoryPath)
+    {
+        DistributionChannel.RequireWebsite("打开 iTerm");
+        return RunAsync("/usr/bin/open", "-b", Models.BuiltInOpenWithActions.ITermBundleId, directoryPath);
+    }
+
     public Task RevealInFinderAsync(string filePath)
         => RevealInFinderAsync([filePath]);
 

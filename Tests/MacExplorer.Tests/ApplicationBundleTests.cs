@@ -72,6 +72,7 @@ public abstract partial class FileListViewModelTestBase
         public Task OpenFileAsync(string path) { Opened.Add(path); return Task.CompletedTask; }
         public Task OpenFileWithAppAsync(string path, string bundleIdentifier) => Task.CompletedTask;
         public Task OpenInTerminalAsync(string path) => Task.CompletedTask;
+        public Task OpenInITermAsync(string path) => Task.CompletedTask;
         public Task OpenInEditorAsync(string path, string cliName, string bundleId) => Task.CompletedTask;
         public Task RevealInFinderAsync(string path) => Task.CompletedTask;
     }

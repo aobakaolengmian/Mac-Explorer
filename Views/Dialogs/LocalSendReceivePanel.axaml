@@ -1,0 +1,87 @@
+<controls:DialogWindow xmlns="https://github.com/avaloniaui"
+        xmlns:loc="using:MacExplorer.Controls"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:MacExplorer.Controls"
+        x:Class="MacExplorer.Views.Dialogs.LocalSendReceivePanel"
+        Title="{loc:Loc localsend.receive.title}"
+        Width="580" MinWidth="480" MaxWidth="720" Height="560" MinHeight="460" MaxHeight="640"
+        CanResize="False" WindowStartupLocation="CenterOwner">
+    <Window.Styles>
+        <StyleInclude Source="avares://MacExplorer/Views/Dialogs/SettingsStyles.axaml"/>
+    </Window.Styles>
+    <Grid RowDefinitions="*,Auto" RowSpacing="10" Margin="16">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="10">
+                <Border Classes="settings-group">
+                    <StackPanel>
+                        <Border Classes="settings-row settings-divider">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="settings-label" Text="{loc:Loc ui.158}" VerticalAlignment="Center"/>
+                                <ToggleSwitch x:Name="EnabledToggle" Grid.Column="1" Classes="settings-toggle compact"
+                                              IsCheckedChanged="OnEnabledChanged"/>
+                            </Grid>
+                        </Border>
+                        <Border Classes="settings-row settings-divider">
+                            <StackPanel Spacing="3">
+                                <TextBlock Classes="settings-label" Text="{loc:Loc localsend.receive.status}"/>
+                                <TextBlock x:Name="StatusText" Classes="settings-description" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="settings-row settings-divider">
+                            <Grid ColumnDefinitions="110,*" ColumnSpacing="12">
+                                <TextBlock Classes="settings-label" Text="{loc:Loc ui.245}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="AliasText" Grid.Column="1" Classes="settings-description"
+                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <Border Classes="settings-row settings-divider">
+                            <Grid ColumnDefinitions="110,*" ColumnSpacing="12">
+                                <TextBlock Classes="settings-label" Text="{loc:Loc localsend.receive.addresses}"
+                                           VerticalAlignment="Top" Margin="0,4,0,0"/>
+                                <StackPanel x:Name="AddressList" Grid.Column="1" Spacing="4"/>
+                            </Grid>
+                        </Border>
+                        <Border Classes="settings-row settings-divider">
+                            <Grid ColumnDefinitions="110,*" ColumnSpacing="12">
+                                <TextBlock Classes="settings-label" Text="{loc:Loc localsend.receive.port}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="PortText" Grid.Column="1" Classes="settings-description" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <Border Classes="settings-row">
+                            <Grid ColumnDefinitions="110,*,Auto" ColumnSpacing="8">
+                                <TextBlock Classes="settings-label" Text="{loc:Loc ui.505}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="DirectoryText" Grid.Column="1" Classes="settings-description"
+                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                <controls:AppButton Grid.Column="2" Content="{loc:Loc ui.215}" Classes="secondary compact"
+                                                    Click="OnChooseDirectory"/>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+                <Border Classes="settings-group">
+                    <StackPanel Spacing="4">
+                        <TextBlock x:Name="HintText" Classes="settings-description" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="ManualHintText" Classes="settings-description" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+                <Border x:Name="ConflictGroup" Classes="settings-group" IsVisible="False">
+                    <StackPanel Spacing="8">
+                        <TextBlock x:Name="ConflictText" Classes="settings-description" TextWrapping="Wrap"/>
+                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                            <controls:AppButton x:Name="QuitButton" Content="{loc:Loc localsend.receive.quit}"
+                                                Classes="secondary compact" Click="OnQuitLocalSend"/>
+                            <controls:AppButton x:Name="RestartButton" Content="{loc:Loc localsend.receive.restart}"
+                                                Classes="secondary compact" Click="OnRestart"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <controls:AppButton Content="{loc:Loc localsend.receive.open_folder}" Classes="secondary compact"
+                                Click="OnOpenReceiveFolder"/>
+            <controls:AppButton Content="{loc:Loc localsend.receive.close}" Classes="primary compact"
+                                IsDefault="True" Click="OnClose"/>
+        </StackPanel>
+    </Grid>
+</controls:DialogWindow>

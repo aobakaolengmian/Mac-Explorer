@@ -385,6 +385,7 @@ public abstract partial class FileListViewModelTestBase
         public Task OpenFileAsync(string filePath) => Record("file", filePath);
         public Task OpenFileWithAppAsync(string filePath, string bundleIdentifier) => Record("app", filePath);
         public Task OpenInTerminalAsync(string directoryPath) => Record("terminal", directoryPath);
+        public Task OpenInITermAsync(string directoryPath) => Record("iterm", directoryPath);
         public Task OpenInEditorAsync(string path, string cliName, string bundleId) => Record("editor", path);
         public Task RevealInFinderAsync(string path) => Record("reveal", path);
     }

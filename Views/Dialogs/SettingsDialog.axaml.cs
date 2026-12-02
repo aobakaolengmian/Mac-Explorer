@@ -341,6 +341,11 @@ public partial class SettingsDialog : DialogWindow
             : Services.Impl.LocalizationText.Get("已停止发现和接收。"));
     }
 
+    private void OnOpenLocalSendReceivePanel(object? sender, RoutedEventArgs e)
+    {
+        new LocalSendReceivePanel().Show(this);
+    }
+
     private void OnLocalSendAliasChanged(object? sender, RoutedEventArgs e)
     {
         if (_initializing || _localSendService == null) return;

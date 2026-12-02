@@ -255,6 +255,8 @@ public abstract partial class FileListViewModelTestBase
             return Task.CompletedTask;
         }
 
+        public Task OpenInITermAsync(string directoryPath) => Task.CompletedTask;
+
         public Task RevealInFinderAsync(string path)
         {
             RevealedPath = path;

@@ -426,10 +426,12 @@ public partial class FileListViewModel : ObservableObject, IDisposable
     public event Action? RequestBatchRename;
     public event Action? RequestRemoteConnection;
     public event Action? RequestShowTaskPanel;
+    public event Action? RequestLocalSendReceivePanel;
 
     public void RaiseRequestBatchRename() => RaiseRequestBatchRename(CreateBatchRenameRequest());
     public void RaiseRequestRemoteConnection() => RequestRemoteConnection?.Invoke();
     public void RaiseRequestShowTaskPanel() => RequestShowTaskPanel?.Invoke();
+    public void RaiseRequestLocalSendReceivePanel() => RequestLocalSendReceivePanel?.Invoke();
 
     // Refresh helper for command palette actions that modify the directory
     public async Task RefreshAfterCreateAsync(string newName)
@@ -2708,6 +2710,8 @@ public partial class FileListViewModel : ObservableObject, IDisposable
                     actions.Add(BuildRevealInFinderAction(entry.FullPath, contextPaths));
                 if (DistributionChannel.SupportsSystemIntegration && builtInStates.OpenInTerminal)
                     actions.Add(BuildOpenInTerminalAction(GetTerminalDirectoryPath(entry)));
+                if (DistributionChannel.SupportsSystemIntegration && ITermAvailable)
+                    actions.Add(BuildOpenInITermAction(GetTerminalDirectoryPath(entry)));
             }
             if (_contextMenuService != null && includeDynamicActions)
                 actions.AddRange(await _contextMenuService.GetTopLevelOpenWithActionsAsync(entry.FullPath, contextPaths));
@@ -2801,6 +2805,31 @@ public partial class FileListViewModel : ObservableObject, IDisposable
                 ? null
                 : () => _openWithAppService.GetAppIconBase64Async(BuiltInOpenWithActions.OpenInTerminalBundleId),
             Execute = () => _launcherService!.OpenInTerminalAsync(directoryPath)
+        };
+    }
+
+    private static readonly bool ITermAvailable = CheckITermAvailable();
+
+    private static bool CheckITermAvailable()
+    {
+        if (!OperatingSystem.IsMacOS())
+            return false;
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        return new[] { "/Applications", Path.Combine(home, "Applications") }
+            .Any(root => Directory.Exists(Path.Combine(root, "iTerm.app"))
+                || Directory.Exists(Path.Combine(root, "iTerm2.app")));
+    }
+
+    private ContextMenuAction BuildOpenInITermAction(string directoryPath)
+    {
+        return new ContextMenuAction
+        {
+            Label = LocalizationText.Get(BuiltInOpenWithActions.OpenInITermLabelKey),
+            IconSvg = Icons.Terminal,
+            LoadIconBase64Async = _openWithAppService == null
+                ? null
+                : () => _openWithAppService.GetAppIconBase64Async(BuiltInOpenWithActions.ITermBundleId),
+            Execute = () => _launcherService!.OpenInITermAsync(directoryPath)
         };
     }
 
@@ -2931,6 +2960,17 @@ public partial class FileListViewModel : ObservableObject, IDisposable
 
         actions.Add(new ContextMenuAction { Label = MacExplorer.Services.Impl.LocalizationText.Get("刷新"), IconSvg = Icons.Refresh, ShortcutId = ShortcutIds.Refresh, Execute = () => RefreshCommand.ExecuteAsync(null) });
 
+        if (_localSendService != null)
+        {
+            actions.Add(ContextMenuAction.Separator);
+            actions.Add(new ContextMenuAction
+            {
+                Label = MacExplorer.Services.Impl.LocalizationText.Get("localsend.receive.menu"),
+                IconSvg = Icons.Download,
+                Execute = () => { RaiseRequestLocalSendReceivePanel(); return Task.CompletedTask; }
+            });
+        }
+
         var builtInStates = await GetBuiltInOpenWithStatesAsync();
 
         if (DistributionChannel.SupportsSystemIntegration && _launcherService != null && builtInStates.OpenInTerminal)
@@ -2938,6 +2978,9 @@ public partial class FileListViewModel : ObservableObject, IDisposable
             actions.Add(ContextMenuAction.Separator);
             actions.Add(BuildOpenInTerminalAction(currentPath));
         }
+
+        if (DistributionChannel.SupportsSystemIntegration && _launcherService != null && ITermAvailable)
+            actions.Add(BuildOpenInITermAction(currentPath));
 
         if (_contextMenuService != null)
             actions.AddRange(await _contextMenuService.GetTopLevelOpenWithActionsAsync(currentPath));

@@ -288,6 +288,8 @@
                                     </Border>
                                 </StackPanel>
                             </Border>
+                            <controls:AppButton Content="{loc:Loc localsend.receive.menu}" Classes="secondary compact"
+                                                HorizontalAlignment="Left" Click="OnOpenLocalSendReceivePanel"/>
                             <controls:AppButton x:Name="LocalSendRetryButton" Content="{loc:Loc ui.265}" Classes="ghost compact" IsVisible="False" Click="OnRetryLocalSendDisable" HorizontalAlignment="Right"/>
                             <TextBlock x:Name="LocalSendStatus" Classes="settings-description" TextWrapping="Wrap"
                                        HorizontalAlignment="Stretch" TextAlignment="Right"/>

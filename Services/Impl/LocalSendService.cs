@@ -136,6 +136,26 @@ public sealed partial class LocalSendService : ILocalSendService, IAsyncDisposab
             _settings.Set(ILocalSendService.ReceiveDirectoryKey, path);
         }
     }
+    public IReadOnlyList<string> GetLocalIPv4Addresses()
+    {
+        var addresses = ActiveIPv4Addresses().Select(address => address.ToString()).Distinct(StringComparer.Ordinal).ToArray();
+        var preferred = addresses.Where(address => !address.StartsWith("169.254.", StringComparison.Ordinal)).ToArray();
+        return (preferred.Length == 0 ? addresses : preferred)
+            .OrderBy(AddressPriority)
+            .ThenBy(address => address, StringComparer.Ordinal)
+            .ToArray();
+    }
+
+    private static int AddressPriority(string address)
+    {
+        if (address.StartsWith("192.168.", StringComparison.Ordinal)) return 0;
+        if (address.StartsWith("10.", StringComparison.Ordinal)) return 1;
+        var parts = address.Split('.');
+        if (parts.Length == 4 && parts[0] == "172" && int.TryParse(parts[1], out var second)
+            && second is >= 16 and <= 31) return 2;
+        return 3;
+    }
+
     public string ScanSubnet
     {
         get => _settings.Get(ILocalSendService.ScanSubnetKey, "");
@@ -218,6 +238,13 @@ public sealed partial class LocalSendService : ILocalSendService, IAsyncDisposab
         for (Exception? current = exception; current != null; current = current.InnerException)
             if (current is SocketException { SocketErrorCode: SocketError.AddressAlreadyInUse }) return true;
         return false;
+    }
+
+    public async Task RestartAsync()
+    {
+        if (_disposed) throw new ObjectDisposedException(nameof(LocalSendService));
+        await StopRunningAsync();
+        if (Enabled) await StartAsync();
     }
 
     public async Task SetEnabledAsync(bool enabled)

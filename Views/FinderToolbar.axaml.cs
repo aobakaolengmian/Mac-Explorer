@@ -42,6 +42,7 @@ public partial class FinderToolbar : UserControl
             (CutButtonHost, CutOverflowButton),
             (CopyButtonHost, CopyOverflowButton),
             (PasteButtonHost, PasteOverflowButton),
+            (RenameButtonHost, RenameOverflowButton),
             (DeleteButtonHost, DeleteOverflowButton),
             (HomeButtonHost, HomeOverflowButton)
         ];
@@ -168,6 +169,11 @@ public partial class FinderToolbar : UserControl
     private void CutSelected(object? sender, RoutedEventArgs e) => ViewModel?.CutSelected();
     private void CopySelected(object? sender, RoutedEventArgs e) => ViewModel?.CopySelected();
     private async void PasteItems(object? sender, RoutedEventArgs e) { if (ViewModel != null) await ViewModel.PasteAsync(); }
+    private void RenameSelected(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } viewModel && viewModel.SelectedEntries is { Count: 1 } selected)
+            viewModel.RequestRename(selected[0]);
+    }
     private void DeleteSelected(object? sender, RoutedEventArgs e) => ViewModel?.ShowDeleteConfirmDialog();
 
     private async void ToggleGridView(object? sender, RoutedEventArgs e)
@@ -272,12 +278,15 @@ public partial class FinderToolbar : UserControl
     private void UpdateActionAvailability()
     {
         var hasSelection = ViewModel?.SelectedEntries.Count > 0;
+        var canRename = ViewModel is { IsBrowseOnly: false, IsArchiveView: false, IsTrashActive: false }
+            && ViewModel.SelectedEntries.Count == 1;
         BatchRenameButton.IsEnabled = ViewModel?.CanBatchRename == true;
         var archive = ViewModel?.IsArchiveView == true;
         var canModify = !archive || ViewModel?.CanModifyArchive == true;
         CutButton.IsEnabled = CutOverflowButton.IsEnabled = hasSelection && !archive;
         CopyButton.IsEnabled = CopyOverflowButton.IsEnabled = ViewModel?.CanCopySelection == true;
         DeleteButton.IsEnabled = DeleteOverflowButton.IsEnabled = hasSelection && canModify;
+        RenameButton.IsEnabled = RenameOverflowButton.IsEnabled = canRename;
         PasteButton.IsEnabled = PasteOverflowButton.IsEnabled = canModify && ViewModel?.HasPasteableContent == true;
     }
 
@@ -513,6 +522,12 @@ public partial class FinderToolbar : UserControl
             && (OverflowActions.IsVisible || TagsOverflowButton.IsVisible))
             MoreDropdown.Child?.GetVisualDescendants().OfType<Button>()
                 .FirstOrDefault(button => button.IsEffectivelyVisible && button.IsEffectivelyEnabled)?.Focus();
+    }
+
+    private void OnLocalSendReceive(object? sender, RoutedEventArgs e)
+    {
+        MoreDropdown.IsOpen = false;
+        ViewModel?.RaiseRequestLocalSendReceivePanel();
     }
 
     private async void OnConnectRemoteServer(object? sender, RoutedEventArgs e)

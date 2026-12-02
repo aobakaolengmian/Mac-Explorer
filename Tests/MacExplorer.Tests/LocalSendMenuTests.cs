@@ -292,7 +292,9 @@ public abstract partial class FileListViewModelTestBase
         public string ScanSubnet { get; set; } = "";
         public Func<LocalSendIncomingRequest, CancellationToken, Task<LocalSendReceiveDecision>>? ConfirmReceiveAsync { get; set; }
         public Func<CancellationToken, Task<string?>>? RequestPinAsync { get; set; }
+        public IReadOnlyList<string> GetLocalIPv4Addresses() => ["192.168.1.10"];
         public Task StartAsync() => Task.CompletedTask;
+        public Task RestartAsync() => Task.CompletedTask;
         public Task<LocalSendDevice> ConnectByAddressAsync(string address, int port, CancellationToken token)
             => Task.FromResult(new LocalSendDevice("Manual device", new string('b', 64), address, port, "https"));
         public Task SetEnabledAsync(bool enabled) { IsEnabled = enabled; return Task.CompletedTask; }

@@ -48,6 +48,7 @@ public sealed class GraphicsAndCacheMemoryTests : IDisposable
         public Task OpenFileAsync(string filePath) => Task.CompletedTask;
         public Task OpenFileWithAppAsync(string filePath, string bundleIdentifier) => Task.CompletedTask;
         public Task OpenInTerminalAsync(string directoryPath) => Task.CompletedTask;
+        public Task OpenInITermAsync(string directoryPath) => Task.CompletedTask;
         public Task OpenInEditorAsync(string path, string cliName, string bundleId) => Task.CompletedTask;
         public Task RevealInFinderAsync(string path) => Task.CompletedTask;
     }

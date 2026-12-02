@@ -7,6 +7,7 @@ public sealed record LocalSendReceiveDecision(bool Accepted, string Directory, I
 
 public interface ILocalSendService
 {
+    const int DefaultPort = 53317;
     const string EnabledKey = "localsend_enabled";
     const string AliasKey = "localsend_alias";
     const string ReceiveDirectoryKey = "localsend_receive_directory";
@@ -21,9 +22,11 @@ public interface ILocalSendService
     string ScanSubnet { get; set; }
     Func<LocalSendIncomingRequest, CancellationToken, Task<LocalSendReceiveDecision>>? ConfirmReceiveAsync { get; set; }
     Func<CancellationToken, Task<string?>>? RequestPinAsync { get; set; }
+    IReadOnlyList<string> GetLocalIPv4Addresses();
     Task StartAsync();
     Task StartAsync(CancellationToken cancellationToken) => StartAsync();
     Task SetEnabledAsync(bool enabled);
+    Task RestartAsync();
     Task<IReadOnlyList<LocalSendDevice>> DiscoverAsync(CancellationToken cancellationToken,
         Action<IReadOnlyList<LocalSendDevice>>? onDevicesChanged = null);
     Task<LocalSendDevice> ConnectByAddressAsync(string address, int port, CancellationToken cancellationToken);

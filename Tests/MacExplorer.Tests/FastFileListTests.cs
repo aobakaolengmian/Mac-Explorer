@@ -338,7 +338,7 @@ public sealed class FastFileListViewModelTests : FileListViewModelTestBase
             window.Show();
             vm.SelectEntry(vm.Entries[0]);
             Dispatcher.UIThread.RunJobs();
-            var buttons = new[] { "CutButton", "CopyButton", "DeleteButton", "CutOverflowButton", "CopyOverflowButton", "DeleteOverflowButton" }
+            var buttons = new[] { "CutButton", "CopyButton", "RenameButton", "DeleteButton", "CutOverflowButton", "CopyOverflowButton", "RenameOverflowButton", "DeleteOverflowButton" }
                 .Select(name => toolbar.FindControl<Button>(name)!).ToArray();
             Assert.All(buttons, button => Assert.True(button.IsEnabled));
             var becameDisabled = false;
@@ -360,6 +360,39 @@ public sealed class FastFileListViewModelTests : FileListViewModelTestBase
             vm.ClearSelection();
             Dispatcher.UIThread.RunJobs();
             Assert.All(buttons, button => Assert.False(button.IsEnabled));
+
+            // Rename only applies to a single selected entry; clipboard and delete stay available.
+            vm.SelectEntry(vm.Entries[0]);
+            vm.SelectEntry(vm.Entries[1], cmdKey: true);
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(toolbar.FindControl<Button>("RenameButton")!.IsEnabled);
+            Assert.False(toolbar.FindControl<Button>("RenameOverflowButton")!.IsEnabled);
+            Assert.True(toolbar.FindControl<Button>("CopyButton")!.IsEnabled);
+            Assert.True(toolbar.FindControl<Button>("DeleteButton")!.IsEnabled);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact(Explicit = true)]
+    public void ToolbarRenameButtonRequestsInlineRenameForSingleSelection()
+    {
+        using var theme = new FastListTestTheme();
+        using var vm = CreateViewModel(new FakeFileService("/tmp/FastListTests"));
+        vm.Entries = new ObservableCollection<FileSystemEntry>(Enumerable.Range(0, 3).Select(FastFileListTests.Entry));
+        var toolbar = new FinderToolbar { DataContext = vm };
+        var window = new Window { Width = 500, Height = 300, Content = toolbar };
+        try
+        {
+            window.Show();
+            FileSystemEntry? requested = null;
+            vm.RenameRequested += entry => requested = entry;
+            vm.SelectEntry(vm.Entries[1]);
+            Dispatcher.UIThread.RunJobs();
+
+            toolbar.FindControl<Button>("RenameButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Same(vm.Entries[1], requested);
         }
         finally { window.Close(); }
     }
